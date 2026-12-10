@@ -195,16 +195,11 @@ def check_and_notify(now=None):
             f"  • <@{user_id}> ({members[user_id]}): 이번 *{fine:,}원*"
             for user_id, fine in charges.items()
         ]
-        total = sum(charges.values())
         heading = "이번 미제출 기록" if new_rules else f"이번 미제출 기록: 1인당 {FIXED_FINE_AMOUNT:,}원"
         text = (
-            f"🚨 *[{target_str} 분량] 인증 마감* 🚨\n"
-            "마감 시간(오전 9시 9분)이 지났습니다.\n\n"
+            f"🚨 *[{target_str} 분량] 인증 마감* 🚨\n\n"
             f"💸 *{heading}*\n"
             + "\n".join(fine_lines)
-            + f"\n\n이번 발생액 합계: *{total:,}원*\n"
-            "지금 송금하지 않아도 됩니다. 누적 벌금액을 기록해 두었다가 "
-            "추후 회식·모임 비용을 나눌 때 한 번에 정산할게요."
             + exemption_summary
             + cumulative_summary
         )
