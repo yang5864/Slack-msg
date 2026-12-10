@@ -13,9 +13,11 @@ Slack 알고리즘 스터디의 인증글, 자정 현황, 다음날 마감 결�
 
 | 시각(KST) | 스크립트 | 역할 |
 |---|---|---|
-| 00:00 | `midnight_report.py` | 전날 제출 현황 중간 점검 |
+| 00:00 | `midnight_report.py` | 전날 제출 현황 중간 점검 (현재 꺼짐) |
 | 09:09 | `check_slack.py` | 전날 최종 제출·면제 확인 및 벌금 안내 |
 | 09:10 | `send_slack.py` | 당일 인증 스레드 개설 |
+
+자정 점검을 다시 켜려면 `config.py`의 `MIDNIGHT_REPORT_ENABLED`를 `True`로 바꿉니다.
 
 ## 2기 규칙
 

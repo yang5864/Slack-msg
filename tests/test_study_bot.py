@@ -231,6 +231,15 @@ class StudyBotTests(unittest.TestCase):
             self.assertNotIn("오늘의 인증!", message)
             self.assertNotIn("10월 01일", message)
 
+    def test_disabled_midnight_report_skips_slack(self):
+        with patch("midnight_report.MIDNIGHT_REPORT_ENABLED", False), \
+             patch("midnight_report.channel_history") as history, \
+             patch("midnight_report.post_message") as post:
+            midnight_report.send_midnight_report(datetime(2026, 10, 2, 0, 0, tzinfo=KST))
+        history.assert_not_called()
+        post.assert_not_called()
+
+    @patch("midnight_report.MIDNIGHT_REPORT_ENABLED", True)
     @patch("midnight_report.post_message")
     @patch("midnight_report.thread_replies")
     @patch("midnight_report.channel_history")

@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from config import FULL_EXEMPT_DATES, SERVICE_END_DATE, STUDY_START_DATE, active_members
+from config import FULL_EXEMPT_DATES, MIDNIGHT_REPORT_ENABLED, SERVICE_END_DATE, STUDY_START_DATE, active_members
 from slack_utils import channel_history, has_image, is_test_message, post_message, thread_replies
 
 
@@ -9,6 +9,10 @@ KST = ZoneInfo("Asia/Seoul")
 
 
 def send_midnight_report(now=None):
+    if not MIDNIGHT_REPORT_ENABLED:
+        print("자정 점검이 꺼져 있어 발송을 생략합니다.")
+        return
+
     now = now or datetime.now(KST)
     target = (now - timedelta(days=1)).date()
     target_str = target.strftime("%m월 %d일")
