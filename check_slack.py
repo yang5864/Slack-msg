@@ -5,12 +5,14 @@ from config import (
     FIXED_FINE_AMOUNT,
     FULL_EXEMPT_DATES,
     MEMBERS,
+    NEW_RULES_START_DATE,
     SERVICE_END_DATE,
     STUDY_START_DATE,
     active_members,
 )
 from miss_tracker import record_misses
 from slack_utils import channel_history, has_image, is_test_message, post_message, thread_replies
+from study_rules import close_day
 
 
 KST = ZoneInfo("Asia/Seoul")
@@ -30,20 +32,27 @@ def format_submit_time(timestamp: float, target_date) -> str:
     return f"{day_label} {ampm} {hour}시{minute}"
 
 
-def build_exemption_summary(approved):
+def build_exemption_summary(approved, limited=False):
     if not approved:
         return ""
     lines = [f"  • <@{user_id}>" for user_id in approved]
-    return "\n\n🎟️ *면제권 사용 (횟수 제한 없음)*\n" + "\n".join(lines)
+    title = "면제권 사용" if limited else "면제권 사용 (횟수 제한 없음)"
+    return f"\n\n🎟️ *{title}*\n" + "\n".join(lines)
 
 
-def build_cumulative_fine_summary(fine_amounts):
+def build_cumulative_fine_summary(fine_amounts, rules_state=None):
     ranked_members = sorted(MEMBERS.items(), key=lambda item: fine_amounts.get(item[1], 0), reverse=True)
-    lines = [
-        f"  {rank}. <@{user_id}> ({name}): {fine_amounts.get(name, 0) // FIXED_FINE_AMOUNT}회 · "
-        f"*{fine_amounts.get(name, 0):,}원*"
-        for rank, (user_id, name) in enumerate(ranked_members, start=1)
-    ]
+    lines = []
+    for rank, (user_id, name) in enumerate(ranked_members, start=1):
+        amount = fine_amounts.get(name, 0)
+        line = f"  {rank}. <@{user_id}> ({name}): "
+        if rules_state is None:
+            line += f"{amount // FIXED_FINE_AMOUNT}회 · *{amount:,}원*"
+        else:
+            member = rules_state.get(name, {})
+            next_fine = member.get("next_fine", FIXED_FINE_AMOUNT)
+            line += f"*{amount:,}원* · 다음 벌금 {next_fine:,}원 · 면제권 {member.get('tokens', 0)}장"
+        lines.append(line)
     total = sum(fine_amounts.values())
     return (
         "\n\n📒 *누적 벌금 현황*\n"
@@ -94,8 +103,11 @@ def check_and_notify(now=None):
         print(f"{target_str} 인증글을 찾지 못했습니다.")
         return
 
+    new_rules = target >= NEW_RULES_START_DATE
+    cutoff = datetime.combine(now.date(), datetime.min.time(), tzinfo=KST).replace(hour=9, minute=9)
     submitted_at = {}
     token_requests = set()
+    study_participants = set()
     for reply in thread_replies(parent["ts"]):
         if reply.get("ts") == parent["ts"]:
             continue
@@ -104,34 +116,59 @@ def check_and_notify(now=None):
             continue
 
         reply_ts = float(reply["ts"])
+        if new_rules and reply_ts >= cutoff.timestamp():
+            continue
         if has_image(reply):
             submitted_at[user_id] = min(reply_ts, submitted_at.get(user_id, reply_ts))
+            if "스터디 참여" in (reply.get("text") or ""):
+                study_participants.add(user_id)
 
         if is_exemption_request(reply.get("text", "")):
             token_requests.add(user_id)
 
-    approved = [user_id for user_id in members if user_id in token_requests and user_id not in submitted_at]
-    exempt_users = set(approved)
-    exemption_summary = build_exemption_summary(approved)
-
     if target in FULL_EXEMPT_DATES:
-        fine_amounts = record_misses(target, [])
+        rules_state = None
+        if new_rules:
+            names = set(members.values())
+            _, fine_amounts, rules_state = close_day(target, names, names, set(), set())
+        else:
+            fine_amounts = record_misses(target, [])
         post_message(
             f"📋 *[{target_str} 분량] 전원 면제일*\n"
             f"{FULL_EXEMPT_DATES[target]} — 벌금 없이 마감합니다."
-            + build_cumulative_fine_summary(fine_amounts)
+            + build_cumulative_fine_summary(fine_amounts, rules_state)
         )
         print(f"{target_str} 전원 면제일 마감 안내 완료.")
         return
 
-    missing = [
-        user_id for user_id in members
-        if user_id not in submitted_at and user_id not in exempt_users
-    ]
-    fine_amounts = record_misses(target, missing)
-    cumulative_summary = build_cumulative_fine_summary(fine_amounts)
+    rules_state = None
+    if new_rules:
+        result, fine_amounts, rules_state = close_day(
+            target, members.values(),
+            {members[user_id] for user_id in submitted_at},
+            {members[user_id] for user_id in token_requests},
+            {members[user_id] for user_id in study_participants},
+        )
+        approved = [user_id for user_id, name in members.items() if name in result["approved"]]
+        charges = {user_id: result["charged"][name] for user_id, name in members.items()
+                   if name in result["charged"]}
+    else:
+        approved = [user_id for user_id in members if user_id in token_requests and user_id not in submitted_at]
+        charges = {user_id: FIXED_FINE_AMOUNT for user_id in members
+                   if user_id not in submitted_at and user_id not in approved}
+        fine_amounts = record_misses(target, list(charges))
 
-    if not missing:
+    exemption_summary = build_exemption_summary(approved, limited=new_rules)
+    if new_rules:
+        for label, names in (
+            ("면제권 잔여분 없음", result["denied"]),
+            ("아침 스터디 5회 달성 · 면제권 +1장", result["rewards"]),
+        ):
+            if names:
+                exemption_summary += f"\n\n*{label}*\n" + ", ".join(names)
+    cumulative_summary = build_cumulative_fine_summary(fine_amounts, rules_state)
+
+    if not charges:
         ranked = sorted(submitted_at.items(), key=lambda item: item[1])
         highlight = ""
         if len(ranked) == 1:
@@ -155,14 +192,15 @@ def check_and_notify(now=None):
         )
     else:
         fine_lines = [
-            f"  • <@{user_id}> ({members[user_id]}): 이번 *{FIXED_FINE_AMOUNT:,}원*"
-            for user_id in missing
+            f"  • <@{user_id}> ({members[user_id]}): 이번 *{fine:,}원*"
+            for user_id, fine in charges.items()
         ]
-        total = len(missing) * FIXED_FINE_AMOUNT
+        total = sum(charges.values())
+        heading = "이번 미제출 기록" if new_rules else f"이번 미제출 기록: 1인당 {FIXED_FINE_AMOUNT:,}원"
         text = (
             f"🚨 *[{target_str} 분량] 인증 마감* 🚨\n"
             "마감 시간(오전 9시 9분)이 지났습니다.\n\n"
-            f"💸 *이번 미제출 기록: 1인당 {FIXED_FINE_AMOUNT:,}원*\n"
+            f"💸 *{heading}*\n"
             + "\n".join(fine_lines)
             + f"\n\n이번 발생액 합계: *{total:,}원*\n"
             "지금 송금하지 않아도 됩니다. 누적 벌금액을 기록해 두었다가 "
@@ -172,7 +210,7 @@ def check_and_notify(now=None):
         )
 
     post_message(text)
-    print(f"{target_str} 검사 완료. 제출 {len(submitted_at)}명, 면제 {len(exempt_users)}명, 미제출 {len(missing)}명.")
+    print(f"{target_str} 검사 완료. 제출 {len(submitted_at)}명, 면제 {len(approved)}명, 미제출 {len(charges)}명.")
 
 
 if __name__ == "__main__":

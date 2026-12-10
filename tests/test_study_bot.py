@@ -171,7 +171,7 @@ class StudyBotTests(unittest.TestCase):
         with open(miss_tracker.STATE_PATH, encoding="utf-8") as state_file:
             amounts = json.load(state_file)
         self.assertEqual(set(amounts), set(MEMBERS.values()))
-        self.assertTrue(all(type(amount) is int and amount >= 0 and amount % 1_000 == 0
+        self.assertTrue(all(type(amount) is int and amount >= 0 and amount % 500 == 0
                             for amount in amounts.values()))
 
     @patch("miss_tracker._already_recorded", return_value=True)

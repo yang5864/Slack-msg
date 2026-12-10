@@ -4,7 +4,7 @@ import base64
 import json
 import os
 
-from config import FIXED_FINE_AMOUNT, MEMBERS
+from config import FINE_STEP, FIXED_FINE_AMOUNT, MEMBERS
 
 
 STATE_PATH = "miss_counts.v2.json"
@@ -26,17 +26,20 @@ def _headers(token):
     return {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
 
 
-def load_amounts():
+def load_amounts(ref=None):
     import requests
 
     token, repository = _github_context()
-    response = requests.get(_state_url(repository), headers=_headers(token), timeout=20)
+    response = requests.get(
+        _state_url(repository), headers=_headers(token),
+        params={"ref": ref} if ref else None, timeout=20,
+    )
     response.raise_for_status()
     payload = response.json()
     amounts = json.loads(base64.b64decode(payload["content"]).decode("utf-8"))
     if not isinstance(amounts, dict) or any(
         not isinstance(name, str) or type(amount) is not int or amount < 0
-        or amount % FIXED_FINE_AMOUNT != 0
+        or amount % FINE_STEP != 0
         for name, amount in amounts.items()
     ):
         raise ValueError("벌금액 기록 형식이 올바르지 않습니다.")

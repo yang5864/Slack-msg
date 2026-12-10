@@ -3,6 +3,10 @@ name: Slack Algorithm Study Reminder
 on:
     workflow_dispatch: # 수동 실행도 가능하도록
 
+concurrency:
+    group: study-morning-notification
+    cancel-in-progress: false
+
 jobs:
     notify:
         runs-on: ubuntu-latest
