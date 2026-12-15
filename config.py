@@ -31,6 +31,11 @@ MEMBER_START_DATES = {
     "U0C5SPBRHKQ": date(2026, 10, 1),
 }
 
+# 검사 제외가 시작되는 분량 날짜. 누적 벌금 명단에는 계속 남긴다.
+MEMBER_END_DATES = {
+    "U0C6VD4LY3S": date(2026, 12, 16),
+}
+
 PENDING_MEMBERS = ()
 
 
@@ -38,6 +43,7 @@ def active_members(target_date):
     return {
         user_id: name for user_id, name in MEMBERS.items()
         if target_date >= MEMBER_START_DATES.get(user_id, STUDY_START_DATE)
+        and target_date < MEMBER_END_DATES.get(user_id, date.max)
     }
 
 # 2026년 10~12월 평일 공휴일. 주말은 정기 검사 대상이 아니므로 제외한다.

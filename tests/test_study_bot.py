@@ -38,6 +38,14 @@ class StudyBotTests(unittest.TestCase):
         self.assertEqual(len(active_members(date(2026, 10, 1))), 9)
         self.assertEqual(len(active_members(date(2026, 10, 2))), 9)
 
+    def test_departed_member_is_excluded_from_checks_but_keeps_fine(self):
+        user_id = "U0C6VD4LY3S"
+        self.assertIn(user_id, active_members(date(2026, 12, 15)))
+        self.assertNotIn(user_id, active_members(date(2026, 12, 16)))
+        self.assertEqual(len(active_members(date(2026, 12, 16))), 8)
+        summary = check_slack.build_cumulative_fine_summary({"김수현": 18_000}, {})
+        self.assertIn(f"<@{user_id}> (김수현): *18,000원*", summary)
+
     def test_morning_message_describes_unlimited_exemptions(self):
         message = send_slack.build_morning_message(date(2026, 10, 1))
         self.assertIn("10월 01일", message)
