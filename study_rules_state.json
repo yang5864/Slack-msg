@@ -1,5 +1,68 @@
 {
-  "last_date": null,
-  "members": {},
-  "result": null
+  "last_date": "2026-12-14",
+  "members": {
+    "양승환": {
+      "next_fine": 1000,
+      "tokens": 1,
+      "base_sessions": 0,
+      "granted_month": 24324
+    },
+    "김건우": {
+      "next_fine": 1000,
+      "tokens": 1,
+      "base_sessions": 0,
+      "granted_month": 24324
+    },
+    "이지민": {
+      "next_fine": 1000,
+      "tokens": 1,
+      "base_sessions": 0,
+      "granted_month": 24324
+    },
+    "이대주": {
+      "next_fine": 1500,
+      "tokens": 1,
+      "base_sessions": 0,
+      "granted_month": 24324
+    },
+    "권유현": {
+      "next_fine": 1000,
+      "tokens": 1,
+      "base_sessions": 0,
+      "granted_month": 24324
+    },
+    "송준수": {
+      "next_fine": 1000,
+      "tokens": 1,
+      "base_sessions": 0,
+      "granted_month": 24324
+    },
+    "오진호": {
+      "next_fine": 1000,
+      "tokens": 1,
+      "base_sessions": 1,
+      "granted_month": 24324
+    },
+    "김수현": {
+      "next_fine": 1500,
+      "tokens": 1,
+      "base_sessions": 0,
+      "granted_month": 24324
+    },
+    "홍상우": {
+      "next_fine": 1000,
+      "tokens": 1,
+      "base_sessions": 0,
+      "granted_month": 24324
+    }
+  },
+  "result": {
+    "approved": [],
+    "denied": [],
+    "charged": {
+      "이대주": 1000,
+      "김수현": 1000
+    },
+    "rewards": []
+  }
 }
