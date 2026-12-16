@@ -40,7 +40,8 @@ class StudyBotTests(unittest.TestCase):
 
     def test_departed_member_is_excluded_from_checks_but_keeps_fine(self):
         user_id = "U0C6VD4LY3S"
-        self.assertIn(user_id, active_members(date(2026, 12, 15)))
+        self.assertIn(user_id, active_members(date(2026, 12, 14)))
+        self.assertNotIn(user_id, active_members(date(2026, 12, 15)))
         self.assertNotIn(user_id, active_members(date(2026, 12, 16)))
         self.assertEqual(len(active_members(date(2026, 12, 16))), 8)
         summary = check_slack.build_cumulative_fine_summary({"김수현": 18_000}, {})

@@ -33,7 +33,7 @@ MEMBER_START_DATES = {
 
 # 검사 제외가 시작되는 분량 날짜. 누적 벌금 명단에는 계속 남긴다.
 MEMBER_END_DATES = {
-    "U0C6VD4LY3S": date(2026, 12, 16),
+    "U0C6VD4LY3S": date(2026, 12, 15),
 }
 
 PENDING_MEMBERS = ()

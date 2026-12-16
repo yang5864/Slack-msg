@@ -44,7 +44,7 @@
       "granted_month": 24324
     },
     "김수현": {
-      "next_fine": 2000,
+      "next_fine": 1500,
       "tokens": 1,
       "base_sessions": 0,
       "granted_month": 24324
@@ -63,8 +63,7 @@
     ],
     "denied": [],
     "charged": {
-      "이대주": 1500,
-      "김수현": 1500
+      "이대주": 1500
     },
     "rewards": []
   }
