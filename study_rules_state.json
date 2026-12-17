@@ -1,5 +1,5 @@
 {
-  "last_date": "2026-12-15",
+  "last_date": "2026-12-16",
   "members": {
     "양승환": {
       "next_fine": 1000,
@@ -57,14 +57,9 @@
     }
   },
   "result": {
-    "approved": [
-      "김건우",
-      "홍상우"
-    ],
+    "approved": [],
     "denied": [],
-    "charged": {
-      "이대주": 1500
-    },
+    "charged": {},
     "rewards": []
   }
 }
