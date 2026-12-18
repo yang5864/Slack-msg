@@ -1,9 +1,9 @@
 {
-  "last_date": "2026-12-16",
+  "last_date": "2026-12-17",
   "members": {
     "양승환": {
       "next_fine": 1000,
-      "tokens": 1,
+      "tokens": 0,
       "base_sessions": 0,
       "granted_month": 24324
     },
@@ -57,7 +57,9 @@
     }
   },
   "result": {
-    "approved": [],
+    "approved": [
+      "양승환"
+    ],
     "denied": [],
     "charged": {},
     "rewards": []
