@@ -1,5 +1,5 @@
 {
-  "last_date": "2026-12-24",
+  "last_date": "2026-12-25",
   "members": {
     "양승환": {
       "next_fine": 1000,
@@ -57,9 +57,7 @@
     }
   },
   "result": {
-    "approved": [
-      "오진호"
-    ],
+    "approved": [],
     "denied": [],
     "charged": {},
     "rewards": []
