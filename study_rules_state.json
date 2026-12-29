@@ -1,5 +1,5 @@
 {
-  "last_date": "2026-12-25",
+  "last_date": "2026-12-28",
   "members": {
     "양승환": {
       "next_fine": 1000,
@@ -20,7 +20,7 @@
       "granted_month": 24324
     },
     "이대주": {
-      "next_fine": 2000,
+      "next_fine": 2500,
       "tokens": 1,
       "base_sessions": 0,
       "granted_month": 24324
@@ -59,7 +59,9 @@
   "result": {
     "approved": [],
     "denied": [],
-    "charged": {},
+    "charged": {
+      "이대주": 2000
+    },
     "rewards": []
   }
 }
