@@ -1,8 +1,8 @@
 {
-  "last_date": "2026-12-28",
+  "last_date": "2026-12-29",
   "members": {
     "양승환": {
-      "next_fine": 1000,
+      "next_fine": 1500,
       "tokens": 0,
       "base_sessions": 0,
       "granted_month": 24324
@@ -32,7 +32,7 @@
       "granted_month": 24324
     },
     "송준수": {
-      "next_fine": 1000,
+      "next_fine": 1500,
       "tokens": 1,
       "base_sessions": 0,
       "granted_month": 24324
@@ -60,7 +60,8 @@
     "approved": [],
     "denied": [],
     "charged": {
-      "이대주": 2000
+      "양승환": 1000,
+      "송준수": 1000
     },
     "rewards": []
   }
