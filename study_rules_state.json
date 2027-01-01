@@ -1,5 +1,5 @@
 {
-  "last_date": "2026-12-30",
+  "last_date": "2026-12-31",
   "members": {
     "양승환": {
       "next_fine": 1500,
@@ -20,19 +20,19 @@
       "granted_month": 24324
     },
     "이대주": {
-      "next_fine": 2500,
+      "next_fine": 3000,
       "tokens": 1,
       "base_sessions": 0,
       "granted_month": 24324
     },
     "권유현": {
-      "next_fine": 1000,
+      "next_fine": 1500,
       "tokens": 1,
       "base_sessions": 0,
       "granted_month": 24324
     },
     "송준수": {
-      "next_fine": 1500,
+      "next_fine": 2000,
       "tokens": 1,
       "base_sessions": 0,
       "granted_month": 24324
@@ -50,7 +50,7 @@
       "granted_month": 24324
     },
     "홍상우": {
-      "next_fine": 1000,
+      "next_fine": 1500,
       "tokens": 0,
       "base_sessions": 0,
       "granted_month": 24324
@@ -59,7 +59,12 @@
   "result": {
     "approved": [],
     "denied": [],
-    "charged": {},
+    "charged": {
+      "이대주": 2500,
+      "권유현": 1000,
+      "송준수": 1500,
+      "홍상우": 1000
+    },
     "rewards": []
   }
 }
