@@ -56,12 +56,33 @@ class StudyBotTests(unittest.TestCase):
         self.assertNotIn("면제권 사용(사유:", message)
 
     def test_weekday_holidays_are_exempt(self):
-        self.assertEqual(FULL_EXEMPT_DATES, {
+        self.assertEqual({d: label for d, label in FULL_EXEMPT_DATES.items() if d.year == 2026}, {
             date(2026, 10, 5): "개천절 대체공휴일",
             date(2026, 10, 9): "한글날",
             date(2026, 12, 25): "성탄절",
         })
         self.assertIn("전원 면제일", send_slack.build_morning_message(date(2026, 10, 5)))
+        holidays = [d for d in FULL_EXEMPT_DATES if d.year == 2027]
+        self.assertEqual(len(holidays), 15)
+        for day in holidays:
+            self.assertLess(day.weekday(), 5)
+            self.assertIn("전원 면제일", send_slack.build_morning_message(day))
+
+    @patch("check_slack.close_day", return_value=({}, {}, {}))
+    @patch("check_slack.post_message")
+    @patch("check_slack.thread_replies")
+    @patch("check_slack.channel_history")
+    def test_january_first_is_exempt_even_with_regular_morning_post(self, history, replies, post, close):
+        target = date(2027, 1, 1)
+        names = set(active_members(target).values())
+        for messages in ([], [{"ts": "100.0", "text": "🔥 *[01월 01일] 오늘의 인증!*"}]):
+            history.return_value = messages
+            check_slack.check_and_notify(datetime(2027, 1, 2, 9, 9, tzinfo=KST))
+            close.assert_called_once_with(target, names, names, set(), set())
+            replies.assert_not_called()
+            self.assertIn("[01월 01일 분량] 전원 면제일", post.call_args.args[0])
+            self.assertIn("신정", post.call_args.args[0])
+            close.reset_mock()
 
     @patch("check_slack.record_misses")
     @patch("check_slack.post_message")

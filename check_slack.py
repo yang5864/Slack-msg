@@ -92,6 +92,22 @@ def check_and_notify(now=None):
         print(f"{target_str} 마감 결과가 이미 전송되어 중복 실행을 생략합니다.")
         return
 
+    new_rules = target >= NEW_RULES_START_DATE
+    if target in FULL_EXEMPT_DATES:
+        rules_state = None
+        if new_rules:
+            names = set(members.values())
+            _, fine_amounts, rules_state = close_day(target, names, names, set(), set())
+        else:
+            fine_amounts = record_misses(target, [])
+        post_message(
+            f"📋 *[{target_str} 분량] 전원 면제일*\n"
+            f"{FULL_EXEMPT_DATES[target]} — 벌금 없이 마감합니다."
+            + build_cumulative_fine_summary(fine_amounts, rules_state)
+        )
+        print(f"{target_str} 전원 면제일 마감 안내 완료.")
+        return
+
     parent = next(
         (
             message for message in messages
@@ -103,7 +119,6 @@ def check_and_notify(now=None):
         print(f"{target_str} 인증글을 찾지 못했습니다.")
         return
 
-    new_rules = target >= NEW_RULES_START_DATE
     cutoff = datetime.combine(now.date(), datetime.min.time(), tzinfo=KST).replace(hour=9, minute=9)
     submitted_at = {}
     token_requests = set()
@@ -125,21 +140,6 @@ def check_and_notify(now=None):
 
         if is_exemption_request(reply.get("text", "")):
             token_requests.add(user_id)
-
-    if target in FULL_EXEMPT_DATES:
-        rules_state = None
-        if new_rules:
-            names = set(members.values())
-            _, fine_amounts, rules_state = close_day(target, names, names, set(), set())
-        else:
-            fine_amounts = record_misses(target, [])
-        post_message(
-            f"📋 *[{target_str} 분량] 전원 면제일*\n"
-            f"{FULL_EXEMPT_DATES[target]} — 벌금 없이 마감합니다."
-            + build_cumulative_fine_summary(fine_amounts, rules_state)
-        )
-        print(f"{target_str} 전원 면제일 마감 안내 완료.")
-        return
 
     rules_state = None
     if new_rules:
