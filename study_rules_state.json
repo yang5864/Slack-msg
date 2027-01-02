@@ -1,47 +1,47 @@
 {
-  "last_date": "2026-12-31",
+  "last_date": "2027-01-01",
   "members": {
     "양승환": {
       "next_fine": 1500,
-      "tokens": 0,
+      "tokens": 1,
       "base_sessions": 0,
-      "granted_month": 24324
+      "granted_month": 24325
     },
     "김건우": {
       "next_fine": 1500,
-      "tokens": 0,
+      "tokens": 1,
       "base_sessions": 0,
-      "granted_month": 24324
+      "granted_month": 24325
     },
     "이지민": {
       "next_fine": 1000,
-      "tokens": 0,
+      "tokens": 1,
       "base_sessions": 0,
-      "granted_month": 24324
+      "granted_month": 24325
     },
     "이대주": {
       "next_fine": 3000,
-      "tokens": 1,
+      "tokens": 2,
       "base_sessions": 0,
-      "granted_month": 24324
+      "granted_month": 24325
     },
     "권유현": {
       "next_fine": 1500,
-      "tokens": 1,
+      "tokens": 2,
       "base_sessions": 0,
-      "granted_month": 24324
+      "granted_month": 24325
     },
     "송준수": {
       "next_fine": 2000,
-      "tokens": 1,
+      "tokens": 2,
       "base_sessions": 0,
-      "granted_month": 24324
+      "granted_month": 24325
     },
     "오진호": {
       "next_fine": 1000,
-      "tokens": 0,
+      "tokens": 1,
       "base_sessions": 1,
-      "granted_month": 24324
+      "granted_month": 24325
     },
     "김수현": {
       "next_fine": 1500,
@@ -51,20 +51,15 @@
     },
     "홍상우": {
       "next_fine": 1500,
-      "tokens": 0,
+      "tokens": 1,
       "base_sessions": 0,
-      "granted_month": 24324
+      "granted_month": 24325
     }
   },
   "result": {
     "approved": [],
     "denied": [],
-    "charged": {
-      "이대주": 2500,
-      "권유현": 1000,
-      "송준수": 1500,
-      "홍상우": 1000
-    },
+    "charged": {},
     "rewards": []
   }
 }
